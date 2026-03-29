@@ -1,0 +1,1 @@
+export {router as authors} from "./authors.controller.js"

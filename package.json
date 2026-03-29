@@ -1,0 +1,25 @@
+{
+  "name": "Assignment",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "cross-env NODE_ENV=development node --watch --watch-path=. index.js",
+    "start": "cross-env NODE_ENV=production node index.js"
+  },
+  "keywords": [
+    "Express",
+    "NodeJs",
+    "MongoDB"
+  ],
+  "author": "ibrahim",
+  "license": "ISC",
+  "packageManager": "pnpm@10.25.0",
+  "dependencies": {
+    "cross-env": "^10.1.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "mongodb": "^7.0.0"
+  }
+}

@@ -1,0 +1,1 @@
+export {router as logs} from "./logs.controller.js";

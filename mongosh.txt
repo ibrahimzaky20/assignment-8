@@ -1,0 +1,179 @@
+// -----------------------------
+// 1
+// -----------------------------
+db.createCollection("books", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["title"],
+      properties: {
+        title: {
+          bsonType: "string",
+          minLength: 1,
+          description: "Title must be a non-empty string"
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
+
+// -----------------------------
+// 2
+// -----------------------------
+db.authors.insertOne({
+  name: "John Doe",
+  nationality: "American",
+  age: 40
+});
+
+// -----------------------------
+// 3
+// -----------------------------
+db.createCollection("logs", {
+  capped: true,
+  size: 1024 * 1024,
+  max: 1000
+});
+
+// -----------------------------
+// 4
+// -----------------------------
+db.books.createIndex({ title: 1 }, { unique: true });
+
+// -----------------------------
+// 5
+// -----------------------------
+db.books.insertOne({
+  title: "Dummy 4",
+  author: "Dummy name 4",
+  year: 2025,
+  genres: ["Science Fiction"],
+  content: [
+    { title: "Chapter One", text: "Lorem ipsum dolor sit amet..." }
+  ]
+});
+
+// -----------------------------
+// 6
+// -----------------------------
+db.books.insertMany([
+  {
+    title: "Dummy 1",
+    author: "Dummy name 1",
+    year: 1932,
+    genres: ["Dystopia", "Science Fiction"],
+    content: [
+      { title: "Chapter One", text: "Lorem ipsum..." }
+    ]
+  },
+  {
+    title: "Dummy 2",
+    author: "Dummy name 2",
+    year: 1949,
+    genres: ["Dystopia", "Political Fiction"],
+    content: [
+      { title: "Chapter One", text: "Lorem ipsum..." }
+    ]
+  },
+  {
+    title: "Dommy 3",
+    author: "Dummy name 3",
+    year: 2011,
+    genres: ["Science Fiction", "Adventure"],
+    content: [
+      { title: "Chapter One", text: "Lorem ipsum..." }
+    ]
+  }
+]);
+
+// -----------------------------
+// 7
+// -----------------------------
+db.logs.insertOne({
+  action: "login",
+  time: new Date(),
+  user: ObjectId("6970fce7c32475b3af72555b")
+});
+
+// -----------------------------
+// 8
+// -----------------------------
+db.books.updateOne(
+  { title: "Dummy 1" },
+  { $set: { year: 2022 } }
+);
+
+// -----------------------------
+// 9
+// -----------------------------
+db.books.find({ title: "Dummy 1" });
+
+// -----------------------------
+// 10
+// -----------------------------
+db.books.find({ year: { $gte: 1990, $lte: 2010 } });
+
+// -----------------------------
+// 11
+// -----------------------------
+db.books.find({ genres: "Science Fiction" });
+
+// -----------------------------
+// 12
+// -----------------------------
+db.books.find().sort({ year: -1 }).skip(2).limit(3);
+
+// -----------------------------
+// 13
+// -----------------------------
+db.books.find({ year: { $type: "int" } });
+
+// -----------------------------
+// 14
+// -----------------------------
+db.books.find({ genres: { $nin: ["Horror", "Science Fiction"] } });
+
+// -----------------------------
+// 15
+// -----------------------------
+db.books.deleteMany({ year: { $lt: 2000 } });
+
+// -----------------------------
+// 16
+// -----------------------------
+db.books.aggregate([
+  { $match: { year: { $gt: 2000 } } },
+  { $sort: { year: -1 } }
+]);
+
+// -----------------------------
+// 17
+// -----------------------------
+db.books.aggregate([
+  { $match: { year: { $gt: 2000 } } },
+  { $project: { _id: 0, title: 1, author: 1, year: 1 } }
+]);
+
+// -----------------------------
+// 18
+// -----------------------------
+db.books.aggregate([
+  { $unwind: "$genre" },
+  { $project: { _id: 0, title: 1, genre: "$genre" } }
+]);
+
+// -----------------------------
+// 19
+// -----------------------------
+db.books.aggregate([
+  {
+    $lookup: {
+      from: "logs",
+      localField: "_id",
+      foreignField: "bookTitle",
+      as: "logs"
+    }
+  }
+]);
